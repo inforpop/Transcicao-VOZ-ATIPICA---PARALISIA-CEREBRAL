@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descrição de Fala com Paralisia Cerebral · Clássica × Quântica</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+.viz-root{
+  color-scheme:light;
+  --surface-0:#f6f7f9; --surface-1:#ffffff; --border:#e3e5e8;
+  --text-primary:#191919; --text-secondary:#666666; --grid:#ececec;
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894;
+  --accent:#1757ac; --good:#008a17; --warn:#b26b00; --bad:#c62828;
+}
+@media (prefers-color-scheme:dark){
+  .viz-root{
+    color-scheme:dark;
+    --surface-0:#111214; --surface-1:#191919; --border:#2c2d30;
+    --text-primary:#efefef; --text-secondary:#9c9c9c; --grid:#2a2a2a;
+    --series-1:#338ced; --series-2:#e76624; --series-3:#00a888;
+    --accent:#84b9f3; --good:#0aac23; --warn:#e0a020; --bad:#ef6b6b;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--surface-0);color:var(--text-primary);line-height:1.5}
+header{background:var(--surface-1);border-bottom:1px solid var(--border);padding:18px 24px}
+header h1{margin:0 0 4px;font-size:1.35rem}
+header p.sub{margin:0 0 12px;color:var(--text-secondary);font-size:.92rem}
+.contatos{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-0)}
+.contatos strong{margin-right:4px}
+.contatos a{color:var(--accent);text-decoration:none}
+.contatos a:hover{text-decoration:underline}
+main{max-width:1240px;margin:0 auto;padding:20px 24px 48px}
+.envio{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.envio input[type=file]{font:inherit;color:var(--text-primary)}
+button{font:inherit;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);padding:8px 14px;border-radius:8px;cursor:pointer}
+button.prim{background:var(--series-1);border-color:var(--series-1);color:#fff;font-weight:600}
+button:disabled{opacity:.55;cursor:wait}
+.status{color:var(--text-secondary);font-size:.9rem}
+.erro{color:var(--bad)}
+.abas{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.aba{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 16px;font-weight:600;color:var(--text-secondary)}
+.aba[aria-selected=true]{color:var(--text-primary);border-bottom-color:var(--series-1)}
+.painel{display:none}.painel.ativo{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.kpi .r{font-size:.8rem;color:var(--text-secondary)}
+.kpi .v{font-size:1.55rem;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi .u{font-size:.85rem;color:var(--text-secondary);margin-left:3px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:16px}
+.cartao{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.cartao h2{font-size:1rem;margin:0 0 2px}
+.cartao .nota{font-size:.82rem;color:var(--text-secondary);margin:0 0 10px}
+.cartao ul{margin:6px 0 0;padding-left:20px}.cartao li{margin-bottom:6px}
+.graf{position:relative;height:240px}
+.selo{display:inline-flex;align-items:center;gap:6px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid currentColor;font-size:.85rem}
+.selo.baixo{color:var(--good)}.selo.moderado{color:var(--warn)}.selo.alto{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--border)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--text-secondary);font-weight:600}
+.tabela{max-height:280px;overflow:auto}
+#espec{width:100%;height:220px;border-radius:6px;image-rendering:pixelated}
+.circ{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;white-space:pre;overflow-x:auto;background:var(--surface-0);border-radius:8px;padding:10px 12px}
+.vazio{color:var(--text-secondary);text-align:center;padding:50px 10px}
+audio{height:34px}
+.envio .linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%}
+.envio input[type=text],.envio select,.cartao input[type=text]{font:inherit;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:7px 10px}
+.envio input[type=text]{flex:1;min-width:240px}
+.frase{font-size:1.05rem;line-height:2.1}
+.w{padding:2px 5px;border-radius:5px;margin-right:2px}
+.w.ok{border-bottom:2px solid var(--good)}
+.w.troca{border-bottom:2px solid var(--bad)}
+.w.troca s{color:var(--text-secondary)}
+.w.faltou{border:1px dashed var(--warn);color:var(--text-secondary)}
+.w.extra{color:var(--text-secondary);font-style:italic}
+.rec-frase{font-size:1.6rem;font-weight:650;margin:4px 0 2px}
+.rec-frase.rejeitada{color:var(--text-secondary)}
+.barra{height:8px;border-radius:4px;background:var(--grid);overflow:hidden;min-width:80px}
+.barra>i{display:block;height:100%;background:var(--series-1);border-radius:4px}
+.treino{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.treino input[type=text]{flex:1;min-width:260px}
+button.gravando{background:var(--bad);border-color:var(--bad);color:#fff}
+.aviso{font-size:.85rem;color:var(--text-secondary);border-left:3px solid var(--warn);padding:6px 10px;margin:10px 0 0}
+.legenda{font-size:.8rem;color:var(--text-secondary);display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+footer{text-align:center;color:var(--text-secondary);font-size:.8rem;padding:20px}
+</style>
+</head>
+<body class="viz-root">
+<header>
+  <h1>🗣️ Descrição de Áudio de Fala com Paralisia Cerebral</h1>
+  <p class="sub">Análise acústica da fala com disartria em Python e Flask, comparando Computação Clássica e Computação Quântica.</p>
+  <div class="contatos">
+    <span><strong>📞 Meus Contatos:</strong><a href="https://www.inforpop.com" target="_blank" rel="noopener">www.inforpop.com</a></span>
+    <span>📱 WhatsApp: <a href="https://wa.me/5521999618643" target="_blank" rel="noopener">55 21 99961-8643</a></span>
+    <span>✉️ Email: <a href="mailto:inforpop@hotmail.com">inforpop@hotmail.com</a></span>
+    <span>🔗 LinkedIn: <a href="https://www.linkedin.com/in/pedro-paulo-ribeiro-pcd-1451498/" target="_blank" rel="noopener">Pedro Paulo Ribeiro</a></span>
+  </div>
+</header>
+
+<main>
+  <form class="envio" id="form">
+    <input type="file" id="arquivo" name="audio" accept="audio/*,.wav,.mp3,.ogg,.opus,.m4a,.webm">
+    <button class="prim" type="submit" id="btnEnviar">Analisar áudio</button>
+    <button type="button" id="btnDemo">Usar áudio de demonstração</button>
+    <audio id="player" controls hidden></audio>
+    <span class="status" id="status">Envie um áudio (WAV, MP3, OGG do WhatsApp, M4A) de até 3 minutos.</span>
+    <div class="linha">
+      <label class="status"><input type="checkbox" id="reconhecer" checked> reconhecer com o meu modelo de voz</label>
+      <label class="status"><input type="checkbox" id="porTrecho"> palavras separadas por pausa</label>
+    </div>
+    <div class="linha">
+      <input type="text" id="esperado" placeholder="O que foi dito (opcional): digite a frase real para conferir o reconhecimento">
+    </div>
+  </form>
+
+  <div class="abas" role="tablist">
+    <button class="aba" role="tab" aria-selected="true" data-alvo="classica">🖥️ Computação Clássica</button>
+    <button class="aba" role="tab" aria-selected="false" data-alvo="quantica">⚛️ Computação Quântica</button>
+    <button class="aba" role="tab" aria-selected="false" data-alvo="treino">🎙️ Treinar minha voz</button>
+  </div>
+
+  <!-- ================= ABA CLÁSSICA ================= -->
+  <section class="painel ativo" id="classica">
+    <div class="vazio" id="vazioC">Nenhum áudio analisado ainda.</div>
+    <div id="conteudoC" hidden>
+      <div class="kpis" id="kpisC"></div>
+      <div class="cartao" id="cartaoRecC" hidden>
+        <h2>Reconhecedor próprio · MFCC + DTW</h2>
+        <p class="nota">Compara a fala com as suas gravações de treino, alinhando velocidades diferentes (Dynamic Time Warping)</p>
+        <div id="recC"></div>
+      </div>
+      <div class="cartao">
+        <h2>Descrição do áudio</h2>
+        <p class="nota" id="arqNome"></p>
+        <ul id="descricao"></ul>
+      </div>
+      <div class="cartao" id="cartaoTransc" hidden>
+        <h2>Conferência: o que foi dito × o que foi reconhecido</h2>
+        <p class="nota">Compara a frase real com o resultado do reconhecedor próprio (DTW), palavra por palavra.</p>
+        <p><strong>Reconhecido:</strong> “<span id="textoRec"></span>”</p>
+        <div class="kpis" id="kpisT"></div>
+        <div class="frase" id="frase"></div>
+        <div class="legenda" id="legenda" hidden>
+          <span><span class="w ok">palavra</span> reconhecida</span>
+          <span><span class="w troca"><s>dita</s> → reconhecida</span> trocada</span>
+          <span><span class="w faltou">palavra</span> faltou</span>
+          <span><span class="w extra">+ palavra</span> a mais no reconhecido</span>
+        </div>
+        <div class="linha" style="display:flex;gap:10px;margin-top:12px">
+          <input type="text" id="esperado2" style="flex:1" placeholder="Digite o que foi realmente dito e compare">
+          <button type="button" id="btnComparar">Comparar</button>
+        </div>
+      </div>
+      <div class="grade">
+        <div class="cartao"><h2>Forma de onda</h2><p class="nota">Amplitude normalizada ao longo do tempo</p><div class="graf"><canvas id="gOnda"></canvas></div></div>
+        <div class="cartao"><h2>Intensidade (dBFS)</h2><p class="nota">Acima da linha tracejada, o quadro conta como fala; abaixo, como pausa</p><div class="graf"><canvas id="gEnergia"></canvas></div></div>
+        <div class="cartao"><h2>Contorno de F0 (Hz)</h2><p class="nota">Altura da voz nos trechos vozeados; lacunas são pausas ou trechos sem voz</p><div class="graf"><canvas id="gF0"></canvas></div></div>
+        <div class="cartao"><h2>Espectrograma (0–4 kHz)</h2><p class="nota">Mais escuro = mais energia; as faixas horizontais são os formantes</p><canvas id="espec"></canvas></div>
+      </div>
+      <div class="cartao"><h2>Trechos de fala</h2><p class="nota">Atributos de cada trecho (também usados no kernel quântico)</p>
+        <div class="tabela"><table id="tabSeg"></table></div></div>
+    </div>
+  </section>
+
+  <!-- ================= ABA QUÂNTICA ================= -->
+  <section class="painel" id="quantica">
+    <div class="vazio" id="vazioQ">Nenhum áudio analisado ainda.</div>
+    <div id="conteudoQ" hidden>
+      <div class="kpis" id="kpisQ"></div>
+      <div class="cartao" id="cartaoRecQ" hidden>
+        <h2>Reconhecedor próprio · kernel quântico (6 qubits)</h2>
+        <p class="nota">A fala vira um estado de 6 qubits; a semelhança com cada frase treinada é a fidelidade |⟨ψ(fala)|ψ(treino)⟩|²</p>
+        <div id="recQ"></div>
+        <div class="grade" id="grafRecQ">
+          <div><h2 style="font-size:.9rem">Fidelidade quântica × kernel RBF clássico</h2><div class="graf"><canvas id="gRecQ"></canvas></div></div>
+          <div><h2 style="font-size:.9rem">Estado da fala: probabilidade dos 64 estados</h2><div class="graf"><canvas id="gAmpQ"></canvas></div></div>
+        </div>
+      </div>
+      <div class="cartao"><h2>Leitura quântica</h2><ul id="textoQ"></ul></div>
+      <div class="grade">
+        <div class="cartao"><h2>Marcadores codificados (ângulo RY = π·x)</h2><p class="nota">0 = fala fluente · 1 = máximo afastamento</p><div class="graf"><canvas id="gMarc"></canvas></div></div>
+        <div class="cartao"><h2>Circuito de 5 qubits</h2><p class="nota">q0–q3 marcadores · q4 qubit de leitura</p><div class="circ" id="circuito"></div></div>
+        <div class="cartao"><h2>Distribuição de medição (32 estados)</h2><p class="nota">Probabilidade de cada estado |q0 q1 q2 q3 q4⟩; laranja = leitor em |1⟩</p><div class="graf"><canvas id="gEstados"></canvas></div></div>
+        <div class="cartao"><h2>Kernel quântico × similaridade clássica</h2><p class="nota">Semelhança de cada trecho com uma referência de fala fluente</p><div class="graf"><canvas id="gKernel"></canvas></div></div>
+        <div class="cartao"><h2>Grover: probabilidade do alvo por iteração</h2><p class="nota" id="notaGrover">Busca da pausa mais longa</p><div class="graf"><canvas id="gGroverEv"></canvas></div></div>
+        <div class="cartao"><h2>Grover: distribuição final</h2><p class="nota">Probabilidade de medir cada índice de pausa</p><div class="graf"><canvas id="gGrover"></canvas></div></div>
+      </div>
+    </div>
+  </section>
+  <!-- ================= ABA TREINO ================= -->
+  <section class="painel" id="treino">
+    <div class="cartao">
+      <h2>1. Grave cada palavra ou frase de 3 a 5 vezes</h2>
+      <p class="nota">Fale do seu jeito natural, em um ambiente silencioso. Quanto mais gravações por frase, melhor o reconhecimento.</p>
+      <div class="treino">
+        <input type="text" id="rotulo" list="listaRotulos" placeholder="Palavra ou frase (ex.: bom dia, quero água, meu nome é Pedro Paulo)">
+        <datalist id="listaRotulos"></datalist>
+        <button type="button" class="prim" id="btnGravar">🎙️ Gravar</button>
+        <label class="status">ou envie um arquivo: <input type="file" id="arqTreino" accept="audio/*,.wav,.mp3,.ogg,.opus,.m4a,.webm"></label>
+      </div>
+      <p class="status" id="stTreino"></p>
+    </div>
+    <div class="grade">
+      <div class="cartao">
+        <h2>2. Meu vocabulário</h2>
+        <p class="nota" id="resumoVocab">Nenhuma frase treinada.</p>
+        <div class="tabela"><table id="tabVocab"></table></div>
+      </div>
+      <div class="cartao">
+        <h2>3. Avaliar: clássico × quântico</h2>
+        <p class="nota">Cada gravação é reconhecida usando só as demais (validação deixando-um-de-fora).</p>
+        <button type="button" id="btnAvaliar">Avaliar o modelo</button>
+        <div class="kpis" id="kpisAval" style="margin-top:12px"></div>
+        <ul id="errosAval"></ul>
+      </div>
+    </div>
+    <div class="cartao">
+      <h2>4. Guardar o modelo</h2>
+      <p class="nota">O modelo guarda só os atributos numéricos (MFCC) das gravações, não o áudio.</p>
+      <div class="treino">
+        <button type="button" id="btnExportar">⬇️ Exportar modelo (.npz)</button>
+        <label class="status">Importar: <input type="file" id="arqModelo" accept=".npz"></label>
+      </div>
+      <p class="aviso">No Heroku, os arquivos gravados no servidor são apagados quando o app reinicia (pelo menos uma vez por dia). Exporte o modelo depois de treinar e importe quando precisar.</p>
+    </div>
+  </section>
+</main>
+<footer>Ferramenta técnica e educativa de apoio. Não substitui avaliação fonoaudiológica. © Pedro Paulo Ribeiro · inforpop.com</footer>
+
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+const graficos = {};
+const fmt = (v, d=1) => Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d, maximumFractionDigits:d});
+
+function baseOpcoes(extra={}) {
+  return Object.assign({
+    responsive:true, maintainAspectRatio:false, animation:false,
+    interaction:{mode:'index', intersect:false},
+    plugins:{legend:{display:false, labels:{color:css('--text-primary'), boxWidth:12}},
+             tooltip:{backgroundColor:css('--surface-1'), titleColor:css('--text-primary'),
+                      bodyColor:css('--text-primary'), borderColor:css('--border'), borderWidth:1}},
+    scales:{
+      x:{ticks:{color:css('--text-secondary'), maxTicksLimit:10}, grid:{display:false}, border:{color:css('--border')}},
+      y:{ticks:{color:css('--text-secondary')}, grid:{color:css('--grid')}, border:{display:false}}
+    }
+  }, extra);
+}
+function desenhar(id, cfg) {
+  if (graficos[id]) graficos[id].destroy();
+  graficos[id] = new Chart(document.getElementById(id), cfg);
+}
+const kpi = (r, v, u='') => `<div class="kpi"><div class="r">${r}</div><div class="v">${v}<span class="u">${u}</span></div></div>`;
+
+// ---------- abas ----------
+document.querySelectorAll('.aba').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.aba').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.painel').forEach(p => p.classList.toggle('ativo', p.id === b.dataset.alvo));
+});
+
+// ---------- envio ----------
+const st = document.getElementById('status');
+function ocupado(s){ document.getElementById('btnEnviar').disabled = s; document.getElementById('btnDemo').disabled = s; }
+document.getElementById('arquivo').onchange = e => {
+  const f = e.target.files[0]; const p = document.getElementById('player');
+  if (f) { p.src = URL.createObjectURL(f); p.hidden = false; }
+};
+document.getElementById('form').onsubmit = async e => {
+  e.preventDefault();
+  const f = document.getElementById('arquivo').files[0];
+  if (!f) { st.innerHTML = '<span class="erro">Escolha um arquivo de áudio.</span>'; return; }
+  const fd = new FormData();
+  // converte no navegador (M4A, MP3, OGG...) para WAV mono 16 kHz: o servidor não precisa de ffmpeg
+  if (/\.wav$/i.test(f.name)) fd.append('audio', f);
+  else {
+    try { st.textContent = 'Convertendo o áudio para WAV…'; fd.append('audio', await paraWav(f), f.name.replace(/\.[^.]+$/, '') + '.wav'); }
+    catch (err) { fd.append('audio', f); }   // se o navegador não decodificar, o servidor tenta com ffmpeg
+  }
+  fd.append('reconhecer', document.getElementById('reconhecer').checked ? '1' : '0');
+  if (document.getElementById('porTrecho').checked) fd.append('por_trecho','1');
+  fd.append('esperado', document.getElementById('esperado').value);
+  await chamar(fetch('/analisar', {method:'POST', body:fd}));
+};
+document.getElementById('btnDemo').onclick = () => chamar(fetch('/demo'));
+
+async function paraWav(arquivo, taxa = 16000) {
+  const buf = await arquivo.arrayBuffer();
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  const audio = await ctx.decodeAudioData(buf);
+  ctx.close();
+  const off = new OfflineAudioContext(1, Math.ceil(audio.duration * taxa), taxa);  // mixa para mono e reamostra
+  const fonte = off.createBufferSource(); fonte.buffer = audio; fonte.connect(off.destination); fonte.start();
+  const dados = (await off.startRendering()).getChannelData(0);
+  const v = new DataView(new ArrayBuffer(44 + dados.length * 2));
+  const txt = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  txt(0, 'RIFF'); v.setUint32(4, 36 + dados.length * 2, true); txt(8, 'WAVE'); txt(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, taxa, true);
+  v.setUint32(28, taxa * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  txt(36, 'data'); v.setUint32(40, dados.length * 2, true);
+  for (let i = 0; i < dados.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, dados[i])) * 32767, true);
+  return new Blob([v], {type: 'audio/wav'});
+}
+
+async function chamar(promessa) {
+  ocupado(true); st.textContent = 'Analisando…';
+  try {
+    const r = await promessa; const d = await r.json();
+    if (!r.ok) throw new Error(d.erro || 'Falha na análise');
+    renderClassica(d.classica, d.arquivo); renderQuantica(d.quantica); renderReconhecimento(d.reconhecimento); renderConferencia(d.conferencia, d.reconhecimento);
+    st.textContent = 'Análise concluída.';
+  } catch (err) { st.innerHTML = `<span class="erro">${err.message}</span>`; }
+  finally { ocupado(false); }
+}
+
+// ---------- aba clássica ----------
+function renderClassica(a, nome) {
+  document.getElementById('vazioC').hidden = true; document.getElementById('conteudoC').hidden = false;
+  document.getElementById('kpisC').innerHTML =
+    kpi('Duração', fmt(a.duracao), 's') + kpi('Tempo de fala', fmt(a.proporcao_fala*100,0), '%') +
+    kpi('Velocidade', fmt(a.taxa_silabas,2), 'síl/s') + kpi('Pausas', a.n_pausas, `· média ${fmt(a.pausa_media,2)} s`) +
+    kpi('F0 médio', fmt(a.f0_medio), 'Hz') + kpi('HNR', fmt(a.hnr), 'dB') +
+    kpi('Marcadores alterados', a.sinais, 'de 6');
+  document.getElementById('arqNome').textContent = 'Arquivo: ' + nome + ' · perfil: ' + a.perfil;
+  document.getElementById('descricao').innerHTML = a.descricao.map(t => `<li>${t}</li>`).join('');
+
+  const s = a.series, azul = css('--series-1'), lar = css('--series-2');
+  const tOnda = s.onda.map((_, i) => fmt(i * a.duracao / s.onda.length, 1));
+  desenhar('gOnda', {type:'line', data:{labels:tOnda, datasets:[{label:'Amplitude', data:s.onda, borderColor:azul, borderWidth:1, pointRadius:0}]},
+    options:baseOpcoes({scales:{x:{ticks:{color:css('--text-secondary'),maxTicksLimit:10}, grid:{display:false}, title:{display:true,text:'tempo (s)',color:css('--text-secondary')}},
+                                y:{min:-1,max:1,ticks:{color:css('--text-secondary')},grid:{color:css('--grid')}}}})});
+  desenhar('gEnergia', {type:'line', data:{labels:s.t, datasets:[
+      {label:'Intensidade (dBFS)', data:s.db, borderColor:azul, borderWidth:2, pointRadius:0, pointHoverRadius:4},
+      {label:'Limiar fala/pausa', data:s.t.map(()=>s.limiar), borderColor:css('--text-secondary'), borderWidth:1.5, borderDash:[5,4], pointRadius:0}]},
+    options:baseOpcoes({plugins:{legend:{display:true, labels:{color:css('--text-primary'),boxWidth:12}}}})});
+  desenhar('gF0', {type:'line', data:{labels:s.t, datasets:[{label:'F0 (Hz)', data:s.f0, borderColor:lar, borderWidth:2, pointRadius:0, pointHoverRadius:4, spanGaps:false}]},
+    options:baseOpcoes()});
+  pintarEspectrograma(a.espectrograma);
+
+  const cab = '<tr><th>Trecho</th><th>Início (s)</th><th>Duração (s)</th><th>Energia (dB)</th><th>F0 médio (Hz)</th><th>Desvio F0</th><th>Vozeamento</th></tr>';
+  document.getElementById('tabSeg').innerHTML = cab + a.segmentos.map((g,i) =>
+    `<tr><td>${i+1}</td><td>${fmt(g.inicio,2)}</td><td>${fmt(g.duracao,2)}</td><td>${fmt(g.energia_db)}</td><td>${fmt(g.f0_medio)}</td><td>${fmt(g.f0_desvio)}</td><td>${fmt(g.vozeamento*100,0)}%</td></tr>`).join('');
+}
+
+// ---------- conferência ----------
+let ultimoTexto = '';
+
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderConferencia(cf, rec) {
+  const c = document.getElementById('cartaoTransc');
+  if (!rec) { c.hidden = true; return; }
+  c.hidden = false;
+  ultimoTexto = cf ? cf.obtido : (rec.modo === 'trechos'
+    ? rec.itens.filter(i => !i.classico.fora_do_vocabulario).map(i => i.classico.frase).join(' ')
+    : rec.classico.frase);
+  document.getElementById('textoRec').textContent = ultimoTexto || '(nada reconhecido)';
+  document.getElementById('esperado2').value = document.getElementById('esperado').value;
+  renderComparacao(cf);
+}
+function renderComparacao(cp) {
+  const k = document.getElementById('kpisT'), f = document.getElementById('frase'), lg = document.getElementById('legenda');
+  if (!cp) { k.innerHTML = ''; f.innerHTML = ''; lg.hidden = true; return; }
+  k.innerHTML = kpi('Acerto', fmt(cp.inteligibilidade*100,0), '%') +
+    kpi('Palavras reconhecidas', cp.acertos, 'de ' + cp.palavras) + kpi('Trocadas', cp.trocas) +
+    kpi('Faltaram', cp.faltaram) + kpi('WER', fmt(cp.wer*100,0), '%');
+  f.innerHTML = cp.ops.map(o =>
+    o.tipo === 'ok' ? `<span class="w ok">${esc(o.palavra)}</span>` :
+    o.tipo === 'troca' ? `<span class="w troca"><s>${esc(o.palavra)}</s> → ${esc(o.ouvido)}</span>` :
+    o.tipo === 'faltou' ? `<span class="w faltou">${esc(o.palavra)}</span>` :
+    `<span class="w extra">+ ${esc(o.ouvido)}</span>`).join(' ');
+  lg.hidden = false;
+}
+document.getElementById('btnComparar').onclick = async () => {
+  const esperado = document.getElementById('esperado2').value.trim();
+  if (!esperado || !ultimoTexto) return;
+  const r = await fetch('/comparar', {method:'POST', headers:{'Content-Type':'application/json'},
+                                      body: JSON.stringify({esperado, obtido: ultimoTexto})});
+  renderComparacao(await r.json());
+};
+
+
+// ---------- reconhecedor próprio: resultados ----------
+const pct = v => fmt(v * 100, 0) + '%';
+const barra = v => `<div class="barra"><i style="width:${Math.max(2, v*100)}%"></i></div>`;
+function renderReconhecimento(r) {
+  const cC = document.getElementById('cartaoRecC'), cQ = document.getElementById('cartaoRecQ');
+  if (!r) { cC.hidden = cQ.hidden = true; return; }
+  cC.hidden = cQ.hidden = false;
+  if (r.modo === 'trechos') {
+    document.getElementById('recC').innerHTML = `<div class="rec-frase">${esc(r.frase_classica || '—')}</div>` +
+      '<table><tr><th>Trecho (s)</th><th>Frase (DTW)</th><th>Confiança</th><th>Situação</th></tr>' +
+      r.itens.map(i => `<tr><td>${fmt(i.inicio,2)}</td><td>${esc(i.classico.frase)}</td><td>${pct(i.classico.confianca)}</td><td>${i.classico.fora_do_vocabulario ? '✗ ' + esc(i.classico.motivo) : '✓ aceito'}</td></tr>`).join('') + '</table>';
+    document.getElementById('recQ').innerHTML = `<div class="rec-frase">${esc(r.frase_quantica || '—')}</div>` +
+      '<table><tr><th>Trecho (s)</th><th>Frase (quântico)</th><th>Fidelidade</th><th>Igual ao DTW</th></tr>' +
+      r.itens.map(i => `<tr><td>${fmt(i.inicio,2)}</td><td>${esc(i.quantico.frase)}</td><td>${fmt(i.quantico.fidelidade,3)}</td><td>${i.quantico.concorda_dtw ? '✓ sim' : '✗ não'}</td></tr>`).join('') + '</table>';
+    document.getElementById('grafRecQ').hidden = true;
+    return;
+  }
+  const c = r.classico, q = r.quantico;
+  document.getElementById('recC').innerHTML =
+    `<div class="rec-frase ${c.fora_do_vocabulario ? 'rejeitada' : ''}">“${esc(c.frase)}”</div>` +
+    `<p class="nota">${c.fora_do_vocabulario ? '✗ Não aceito: ' + esc(c.motivo) + '. A frase acima é só a mais próxima.' :
+       '✓ Aceito · confiança ' + pct(c.confianca)} · distância ${fmt(c.distancia,3)}${c.limiar ? ' (limite ' + fmt(c.limiar,3) + ')' : ''} · voz em ${pct(c.vozeamento)} da fala</p>` +
+    '<table><tr><th>Candidata</th><th>Distância DTW</th><th>Confiança</th><th></th></tr>' +
+    c.candidatos.map(k => `<tr><td>${esc(k.frase)}</td><td>${fmt(k.distancia,3)}</td><td>${pct(k.confianca)}</td><td>${barra(k.confianca)}</td></tr>`).join('') + '</table>';
+  document.getElementById('recQ').innerHTML =
+    `<div class="rec-frase">“${esc(q.frase)}”</div>` +
+    `<p class="nota">Fidelidade ${fmt(q.fidelidade,3)} · ${q.concorda_dtw ? '✓ concorda com o DTW clássico' : '✗ discorda do DTW clássico (“' + esc(c.frase) + '”)'} · kernel RBF clássico escolheu “${esc(q.rbf_frase)}”</p>`;
+  document.getElementById('grafRecQ').hidden = false;
+  const azul = css('--series-1'), lar = css('--series-2');
+  desenhar('gRecQ', {type:'bar', data:{labels:q.candidatos.map(k => k.frase.length > 22 ? k.frase.slice(0,21)+'…' : k.frase),
+      datasets:[{label:'Fidelidade quântica', data:q.candidatos.map(k => k.fidelidade), backgroundColor:azul, borderRadius:4, maxBarThickness:28},
+                {label:'Kernel RBF clássico', data:q.candidatos.map(k => k.rbf), backgroundColor:lar, borderRadius:4, maxBarThickness:28}]},
+    options:baseOpcoes({plugins:{legend:{display:true,labels:{color:css('--text-primary'),boxWidth:12}}}, scales:{x:{ticks:{color:css('--text-secondary')},grid:{display:false}}, y:{min:0,max:1,ticks:{color:css('--text-secondary')},grid:{color:css('--grid')}}}})});
+  desenhar('gAmpQ', {type:'bar', data:{labels:q.amplitudes.map((_,i) => '|' + i.toString(2).padStart(6,'0') + '⟩'),
+      datasets:[{label:'Probabilidade', data:q.amplitudes, backgroundColor:azul, borderRadius:2}]},
+    options:baseOpcoes({interaction:{mode:'nearest',intersect:true}, scales:{x:{ticks:{display:false},grid:{display:false}}, y:{min:0,ticks:{color:css('--text-secondary')},grid:{color:css('--grid')}}}})});
+}
+
+// ---------- aba de treino ----------
+const stT = document.getElementById('stTreino');
+function renderVocab(m) {
+  const f = m.frases || [];
+  document.getElementById('resumoVocab').textContent = f.length ?
+    `${f.length} frase(s), ${m.total} gravação(ões).` + (f.some(x => x.amostras < 3) ? ' Recomendado: 3 ou mais gravações por frase.' : '') :
+    'Nenhuma frase treinada.';
+  document.getElementById('tabVocab').innerHTML = f.length ? '<tr><th>Frase</th><th>Gravações</th><th></th></tr>' +
+    f.map(x => `<tr><td>${esc(x.rotulo)}</td><td>${x.amostras}${x.amostras < 3 ? ' ⚠' : ''}</td><td><button type="button" data-rem="${esc(x.rotulo)}">Remover</button></td></tr>`).join('') : '';
+  document.getElementById('listaRotulos').innerHTML = f.map(x => `<option value="${esc(x.rotulo)}">`).join('');
+  document.querySelectorAll('[data-rem]').forEach(b => b.onclick = async () => {
+    if (!confirm('Remover todas as gravações de “' + b.dataset.rem + '”?')) return;
+    const r = await fetch('/modelo/remover', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({rotulo:b.dataset.rem})});
+    renderVocab(await r.json());
+  });
+}
+fetch('/modelo').then(r => r.json()).then(renderVocab).catch(() => {});
+
+async function enviarTreino(blob, nome) {
+  const rot = document.getElementById('rotulo').value.trim();
+  if (!rot) { stT.innerHTML = '<span class="erro">Digite primeiro a palavra ou frase.</span>'; return; }
+  stT.textContent = 'Processando…';
+  const fd = new FormData(); fd.append('rotulo', rot);
+  try { fd.append('audio', await paraWav(blob), 'treino.wav'); } catch (e) { fd.append('audio', blob, nome || 'treino.webm'); }
+  const r = await fetch('/treinar', {method:'POST', body:fd}); const d = await r.json();
+  if (!r.ok) { stT.innerHTML = `<span class="erro">${esc(d.erro)}</span>`; return; }
+  const n = (d.frases.find(x => x.rotulo === rot.replace(/\s+/g,' ')) || {}).amostras;
+  stT.textContent = `✓ Gravação de ${fmt(d.duracao,2)} s adicionada a “${rot}” (${n} no total).`;
+  renderVocab(d);
+}
+let gravador = null, pedacos = [];
+document.getElementById('btnGravar').onclick = async () => {
+  const b = document.getElementById('btnGravar');
+  if (gravador && gravador.state === 'recording') { gravador.stop(); return; }
+  if (!document.getElementById('rotulo').value.trim()) { stT.innerHTML = '<span class="erro">Digite primeiro a palavra ou frase.</span>'; return; }
+  try {
+    const mic = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:true, autoGainControl:true}});
+    gravador = new MediaRecorder(mic); pedacos = [];
+    gravador.ondataavailable = e => pedacos.push(e.data);
+    gravador.onstop = () => { mic.getTracks().forEach(t => t.stop()); b.textContent = '🎙️ Gravar'; b.classList.remove('gravando');
+                              enviarTreino(new Blob(pedacos, {type: gravador.mimeType})); };
+    gravador.start(); b.textContent = '⏹ Parar'; b.classList.add('gravando'); stT.textContent = 'Gravando… fale a frase e clique em Parar.';
+  } catch (e) { stT.innerHTML = '<span class="erro">Não foi possível usar o microfone (' + esc(e.message) + '). Envie um arquivo.</span>'; }
+};
+document.getElementById('arqTreino').onchange = e => { const f = e.target.files[0]; if (f) enviarTreino(f, f.name); e.target.value = ''; };
+
+document.getElementById('btnAvaliar').onclick = async () => {
+  const k = document.getElementById('kpisAval'), ul = document.getElementById('errosAval');
+  k.innerHTML = ''; ul.innerHTML = '<li>Avaliando…</li>';
+  const d = await (await fetch('/modelo/avaliar')).json();
+  if (d.erro) { ul.innerHTML = `<li class="erro">${esc(d.erro)}</li>`; return; }
+  k.innerHTML = kpi('DTW (clássico)', pct(d.dtw.acuracia), `${d.dtw.acertos}/${d.dtw.total}`) +
+                kpi('RBF (clássico)', pct(d.rbf.acuracia)) + kpi('Kernel quântico', pct(d.quantico.acuracia));
+  const erros = [];
+  for (const [nome, rot] of [['DTW','dtw'],['Quântico','quantico']])
+    for (const [real, pr] of Object.entries(d[rot].confusao))
+      for (const [p, n] of Object.entries(pr)) if (p !== real) erros.push(`${nome}: “${esc(real)}” confundida com “${esc(p)}” (${n}x)`);
+  ul.innerHTML = erros.length ? erros.map(e => `<li>${e}</li>`).join('') : '<li>✓ Nenhuma confusão entre frases.</li>';
+};
+document.getElementById('btnExportar').onclick = () => { location.href = '/modelo/exportar'; };
+document.getElementById('arqModelo').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('modelo', f);
+  const r = await fetch('/modelo/importar', {method:'POST', body:fd}); const d = await r.json();
+  stT.innerHTML = r.ok ? '✓ Modelo importado.' : `<span class="erro">${esc(d.erro)}</span>`;
+  if (r.ok) renderVocab(d);
+  e.target.value = '';
+};
+
+function pintarEspectrograma(S) {
+  // rampa sequencial azul (claro = pouca energia, escuro = muita)
+  const ramp = ['#ffffff','#cce3fd','#9dc8f7','#6aabf1','#338ced','#2370cd','#1757ac','#0e3d7e'];
+  const escuro = matchMedia('(prefers-color-scheme: dark)').matches;
+  const cores = (escuro ? ['#191919','#0e3d7e','#1757ac','#2370cd','#338ced','#6aabf1','#9dc8f7','#cce3fd'] : ramp)
+     .map(h => [1,3,5].map(i => parseInt(h.substr(i,2),16)));
+  const cv = document.getElementById('espec'), F = S.length, T = S[0].length;
+  cv.width = T; cv.height = F;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(T, F);
+  for (let f = 0; f < F; f++) for (let t = 0; t < T; t++) {
+    const v = S[f][t] * (cores.length - 1), i0 = Math.floor(v), i1 = Math.min(cores.length-1, i0+1), w = v - i0;
+    const c = cores[i0].map((x,k) => x + (cores[i1][k]-x)*w);
+    const p = ((F-1-f)*T + t)*4; img.data.set([c[0],c[1],c[2],255], p);
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// ---------- aba quântica ----------
+function renderQuantica(q) {
+  document.getElementById('vazioQ').hidden = true; document.getElementById('conteudoQ').hidden = false;
+  const icone = {baixo:'✓', moderado:'!', alto:'▲'}[q.nivel];
+  document.getElementById('kpisQ').innerHTML =
+    kpi('P(|1⟩) no qubit de leitura', fmt(q.p_esforco*100), '%') +
+    `<div class="kpi"><div class="r">Esforço na fala</div><div class="v"><span class="selo ${q.nivel}">${icone} ${q.nivel}</span></div></div>` +
+    kpi('Modelo clássico linear', fmt(q.classico*100), '%') +
+    kpi('Qubits simulados', 5, '· 32 amplitudes') +
+    (q.grover ? kpi('Consultas Grover × clássica', `${q.grover.consultas_quanticas} × ${q.grover.consultas_classicas}`) : '');
+  document.getElementById('textoQ').innerHTML = q.texto.map(t => `<li>${t}</li>`).join('');
+
+  const azul = css('--series-1'), lar = css('--series-2');
+  desenhar('gMarc', {type:'bar', data:{labels:['Lentidão','Pausas','Instabilidade','Ruído'],
+      datasets:[{label:'Marcador', data:q.marcadores, backgroundColor:azul, borderRadius:4, maxBarThickness:46}]},
+    options:baseOpcoes({interaction:{mode:'nearest',intersect:true}, scales:{x:{ticks:{color:css('--text-secondary')},grid:{display:false}}, y:{min:0,max:1,ticks:{color:css('--text-secondary')},grid:{color:css('--grid')}}}})});
+
+  // diagrama textual do circuito
+  const ry = q.portas.filter(p => p.startsWith('RY')).map(p => p.match(/RY\(([\d.]+)\)/)[1]);
+  const pesos = q.portas.filter(p => p.startsWith('CRY')).map(p => p.match(/CRY\(([\d.]+)/)[1]);
+  // colunas de largura fixa: controle (●) em q0..q3 alinhado à rotação no q4
+  const col = 12, pre = 15, linhas = [];
+  for (let i = 0; i < 4; i++) {
+    let l = (`q${i} |0⟩─RY(${ry[i]})─`).padEnd(pre, '─');
+    for (let j = 0; j < 4; j++) { const m = Math.floor(col/2); l += j === i ? '─'.repeat(m) + '●' + '─'.repeat(col-m-1) : (j > i ? '─'.repeat(col) : '─'.repeat(col)); }
+    linhas.push(l + '────');
+  }
+  let l4 = 'q4 |0⟩'.padEnd(pre, '─');
+  for (let j = 0; j < 4; j++) { const g = `RY(${pesos[j]})`; const e = Math.floor((col - g.length)/2); l4 += '─'.repeat(e) + g + '─'.repeat(col - g.length - e); }
+  linhas.push(l4 + '─┤M├');
+  linhas.push('');
+  linhas.push('● = controle de RY ponderado no q4 (CRY)');
+  document.getElementById('circuito').textContent = linhas.join('\n');
+
+  const est = q.estados;
+  desenhar('gEstados', {type:'bar', data:{labels:est.map(e => '|'+e.estado+'⟩'),
+      datasets:[{label:'Probabilidade', data:est.map(e => e.p), backgroundColor:est.map(e => e.estado.endsWith('1') ? lar : azul), borderRadius:3}]},
+    options:baseOpcoes({interaction:{mode:'nearest',intersect:true}, scales:{x:{ticks:{color:css('--text-secondary'),autoSkip:true,maxRotation:90,font:{size:9}},grid:{display:false}}, y:{min:0,ticks:{color:css('--text-secondary')},grid:{color:css('--grid')}}}})});
+
+  const k = q.kernel;
+  desenhar('gKernel', {type:'bar', data:{labels:k.map(x => 'T'+x.trecho),
+      datasets:[{label:'Fidelidade quântica |⟨ψ(x)|ψ(ref)⟩|²', data:k.map(x => x.fidelidade), backgroundColor:azul, borderRadius:4, maxBarThickness:28},
+                {label:'Cosseno clássico', data:k.map(x => x.cosseno_classico), backgroundColor:lar, borderRadius:4, maxBarThickness:28}]},
+    options:baseOpcoes({plugins:{legend:{display:true,labels:{color:css('--text-primary'),boxWidth:12}}}, scales:{x:{ticks:{color:css('--text-secondary')},grid:{display:false}}, y:{min:0,max:1,ticks:{color:css('--text-secondary')},grid:{color:css('--grid')}}}})});
+
+  const g = q.grover;
+  if (g) {
+    document.getElementById('notaGrover').textContent =
+      `Pausa mais longa: n.º ${g.alvo+1} (${fmt(g.pausa.duracao,2)} s em ${fmt(g.pausa.inicio,2)} s) · ${g.n_qubits} qubits, ${g.iteracoes} iteração(ões)`;
+    desenhar('gGroverEv', {type:'line', data:{labels:g.evolucao.map((_,i) => 'iteração '+i),
+        datasets:[{label:'P(alvo)', data:g.evolucao, borderColor:azul, borderWidth:2, pointRadius:5, pointBackgroundColor:azul}]},
+      options:baseOpcoes({scales:{x:{ticks:{color:css('--text-secondary')},grid:{display:false}}, y:{min:0,max:1,ticks:{color:css('--text-secondary')},grid:{color:css('--grid')}}}})});
+    desenhar('gGrover', {type:'bar', data:{labels:g.probs.map((_,i) => 'P'+(i+1)),
+        datasets:[{label:'Probabilidade', data:g.probs, backgroundColor:g.probs.map((_,i) => i===g.alvo ? lar : azul), borderRadius:4, maxBarThickness:40}]},
+      options:baseOpcoes({interaction:{mode:'nearest',intersect:true}, scales:{x:{ticks:{color:css('--text-secondary')},grid:{display:false}}, y:{min:0,max:1,ticks:{color:css('--text-secondary')},grid:{color:css('--grid')}}}})});
+  } else {
+    document.getElementById('notaGrover').textContent = 'São necessárias pelo menos 2 pausas para a busca de Grover.';
+  }
+}
+</script>
+</body>
+</html>

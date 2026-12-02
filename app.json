@@ -1,0 +1,17 @@
+{
+  "name": "Descrição de Fala com Paralisia Cerebral",
+  "description": "Dashboard Flask: análise de áudio de fala com disartria, Computação Clássica x Quântica. Autor: Pedro Paulo Ribeiro (inforpop.com)",
+  "repository": "https://www.inforpop.com",
+  "keywords": [
+    "python",
+    "flask",
+    "audio",
+    "paralisia cerebral",
+    "computacao quantica"
+  ],
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ]
+}
